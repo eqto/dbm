@@ -42,7 +42,12 @@ func selectStatement(s *stmt.Select) string {
 	}
 
 	sql := strings.Builder{}
-	sql.WriteString(fmt.Sprintf(`SELECT %s FROM %s`, strings.Join(fieldStrs, `, `), strings.Join(tableStrs, ` `)))
+	sql.WriteString("SELECT ")
+	sql.WriteString(strings.Join(fieldStrs, ", "))
+	if len(tableStrs) > 0 {
+		sql.WriteString(" FROM ")
+		sql.WriteString(strings.Join(tableStrs, " "))
+	}
 
 	wheres := stmt.WheresOf(s)
 	if len(wheres) > 0 {
