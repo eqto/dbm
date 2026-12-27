@@ -7,6 +7,9 @@ import (
 	"strings"
 )
 
+// A standalone zero-argument function can be selected without a FROM clause.
+var selectFunction = regexp.MustCompile(`(?i)^SELECT\s+([a-z_]\w*\s*\(\s*\)(?:\s+AS\s+[a-z_]\w*)?)\s*;?$`)
+
 func Parse(s string) interface{} {
 	s = strings.TrimSpace(s)
 	if len(s) < 6 {
@@ -29,6 +32,9 @@ func Parse(s string) interface{} {
 		matches := regex.FindStringSubmatch(s)
 
 		if len(matches) == 0 {
+			if function := selectFunction.FindStringSubmatch(s); function != nil {
+				return &Select{fields: *Build().Select(function[1])}
+			}
 			return nil
 		}
 		names := regex.SubexpNames()
